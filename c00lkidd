@@ -1,0 +1,72 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+
+local event = ReplicatedStorage:FindFirstChild("ActivateSkybox")
+if not event then
+	event = Instance.new("RemoteEvent")
+	event.Name = "ActivateSkybox"
+	event.Parent = ReplicatedStorage
+end
+
+if not game:GetService("ServerScriptService"):FindFirstChild("SkyboxServerScript") then
+	local serverScript = Instance.new("Script")
+	serverScript.Name = "SkyboxServerScript"
+	serverScript.Parent = game:GetService("ServerScriptService")
+
+	serverScript.Source = [[
+		local Lighting = game:GetService("Lighting")
+		local SoundService = game:GetService("SoundService")
+		local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+		local event = ReplicatedStorage:WaitForChild("ActivateSkybox")
+
+		event.OnServerEvent:Connect(function(player)
+			for _, obj in ipairs(Lighting:GetChildren()) do
+				if obj:IsA("Sky") then
+					obj:Destroy()
+				end
+			end
+
+			local sky = Instance.new("Sky")
+			sky.SkyboxUp = "rbxassetid://96741261465726"
+			sky.SkyboxDn = "rbxassetid://96741261465726"
+			sky.SkyboxLf = "rbxassetid://178993746"
+			sky.SkyboxRt = "rbxassetid://178993746"
+			sky.SkyboxFt = "rbxassetid://178993746"
+			sky.SkyboxBk = "rbxassetid://178993746"
+			sky.Parent = Lighting
+
+			local existingSound = SoundService:FindFirstChild("GlobalSound")
+			if existingSound then
+				existingSound:Destroy()
+			end
+
+			local sound = Instance.new("Sound")
+			sound.Name = "GlobalSound"
+			sound.SoundId = "rbxassetid://78534559289195"
+			sound.Looped = true
+			sound.Volume = 1
+			sound.Parent = SoundService
+			sound:Play()
+		end)
+	]]
+end
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "SkyboxGui"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 200, 0, 50)
+button.Position = UDim2.new(0.5, -100, 0.8, 0)
+button.Text = "🌌 Activar Skybox + Sonido"
+button.BackgroundColor3 = Color3.fromRGB(50, 100, 200)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Parent = gui
+
+button.MouseButton1Click:Connect(function()
+	event:FireServer()
+end)
